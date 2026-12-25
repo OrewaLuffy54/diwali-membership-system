@@ -1,0 +1,45 @@
+import {useState,useEffect,useRef} from 'react';
+import {Globe2,Check,ChevronDown} from 'lucide-react';
+export const regions=[
+ ['India','Asia/Kolkata','en-IN'],['Device','local','en-GB'],['United Kingdom','Europe/London','en-GB'],['United States (East)','America/New_York','en-US'],['United States (West)','America/Los_Angeles','en-US'],['Europe','Europe/Berlin','en-GB'],['Singapore','Asia/Singapore','en-SG'],['UAE','Asia/Dubai','en-GB'],['Japan','Asia/Tokyo','en-GB'],['UTC','UTC','en-GB']
+] as const;
+const hi:Record<string,string>={
+ 'Notifications':'सूचनाएँ','Mark all read':'सभी पढ़े गए','Refresh':'रीफ़्रेश','You’re up to date':'कोई नई सूचना नहीं','No notifications yet':'अभी कोई सूचना नहीं','Login with Discord':'Discord से लॉगिन','Sign out':'लॉग आउट','Region & language':'क्षेत्र और भाषा','Region':'क्षेत्र','Language':'भाषा','Local time':'स्थानीय समय','Membership dashboard':'सदस्यता डैशबोर्ड','YOUR ACCOUNT':'आपका खाता','YOUR PASSES':'आपके पास','RENEWAL REMINDERS':'नवीनीकरण रिमाइंडर','Discord DM reminders':'Discord DM रिमाइंडर','Choose when you want a reminder.':'रिमाइंडर मिलने का समय चुनें।','Active reminders':'सक्रिय रिमाइंडर','Custom time':'समय चुनें','Days':'दिन','Hours':'घंटे','Minutes':'मिनट','Add reminder':'रिमाइंडर जोड़ें','At expiry':'समाप्ति पर','before expiry':'समाप्ति से पहले','Test DM':'टेस्ट DM','Saving…':'सेव हो रहा है…','Saved automatically':'अपने आप सेव हुआ','DM reminders paused':'DM रिमाइंडर बंद','Recent payments':'हाल के भुगतान','Renew membership':'सदस्यता नवीनीकृत करें','No payment history.':'कोई भुगतान नहीं।','No memberships yet.':'अभी कोई सदस्यता नहीं।','ACTIVE':'सक्रिय','INACTIVE':'निष्क्रिय','Expired':'समाप्त','Expires':'समाप्ति','No active pass':'सक्रिय पास नहीं','Get Membership':'सदस्यता लें','Join Discord':'Discord से जुड़ें','Membership access':'सदस्यता एक्सेस','SELECT YOUR PASS':'अपना पास चुनें','NETWORK PASS':'नेटवर्क पास','MEMBERSHIP CHECKOUT':'सदस्यता भुगतान','Minecraft whitelist access':'Minecraft व्हाइटलिस्ट एक्सेस','Discord membership role':'Discord सदस्यता रोल','Custom Discord renewal reminders':'कस्टम Discord रिमाइंडर','Easy renewal & gift redemption':'आसान नवीनीकरण और गिफ्ट रिडीम','Java + Bedrock support':'Java + Bedrock सपोर्ट','Membership support':'सदस्यता सहायता','Discord bot commands':'Discord बॉट कमांड','View support':'सहायता देखें','Join Discord for help':'मदद के लिए Discord से जुड़ें','Payment submitted':'भुगतान भेजा गया','Payment approved':'भुगतान स्वीकृत','Payment rejected':'भुगतान अस्वीकृत','Membership expires soon':'सदस्यता जल्द समाप्त होगी','Membership expires within 24h':'सदस्यता 24 घंटे में समाप्त होगी','Membership expired':'सदस्यता समाप्त','Renew':'नवीनीकरण','Open dashboard':'डैशबोर्ड खोलें','Payment and renewal updates will appear here.':'भुगतान और नवीनीकरण की सूचनाएँ यहाँ आएँगी।','Sign in to see your membership updates.':'अपनी सदस्यता की सूचनाएँ देखने के लिए लॉगिन करें।','MINECRAFT EDITION':'Minecraft संस्करण','MINECRAFT USERNAME':'Minecraft यूज़रनेम','PROMO CODE (OPTIONAL)':'प्रोमो कोड (वैकल्पिक)','UPI UTR / TRANSACTION ID':'UPI UTR / लेनदेन ID','Submit payment for verification':'सत्यापन के लिए भुगतान भेजें','Apply':'लागू करें','Redeem your membership':'सदस्यता रिडीम करें','Redeem code':'कोड रिडीम करें','HAVE A GIFT CODE?':'गिफ्ट कोड है?','Scan & pay with any UPI app':'किसी भी UPI ऐप से स्कैन और भुगतान करें','Connect Discord':'Discord कनेक्ट करें','Pay & submit UTR':'भुगतान करें और UTR भेजें','Admin verifies payment':'एडमिन भुगतान जाँचेगा','Whitelist activated':'व्हाइटलिस्ट सक्रिय','Full access to Diwali Network while your membership is active.':'सक्रिय सदस्यता के दौरान Diwali Network का पूरा एक्सेस।','Membership starts when your payment is approved.':'भुगतान स्वीकृत होने पर सदस्यता शुरू होगी।','Your next':'आपका अगला','adventure':'एडवेंचर','starts here.':'यहाँ शुरू होता है।','Join the Diwali Network survival community. One simple membership keeps your adventure alive.':'Diwali Network सर्वाइवल कम्युनिटी से जुड़ें। एक सदस्यता से अपना एडवेंचर जारी रखें।','Manage your pass, redeem a code or check payment status from Discord.':'Discord से पास, गिफ्ट कोड या भुगतान की स्थिति देखें।','No reminders selected.':'कोई रिमाइंडर नहीं चुना गया।','Delivery checks run every 5 minutes. Discord DMs must be enabled.':'हर 5 मिनट में डिलीवरी जाँची जाती है। Discord DM चालू रखें।','Your web alerts stay available even when DMs are paused.':'DM बंद होने पर भी वेबसाइट की सूचनाएँ उपलब्ध रहेंगी।','Changes are saved to your account.':'बदलाव आपके खाते में सेव होते हैं।','Remaining access':'बाकी समय','Membership role':'सदस्यता रोल','Active pass':'सक्रिय पास','Payment verification':'भुगतान सत्यापन','Sign in with Discord':'Discord से लॉगिन करें','Java Edition':'Java संस्करण','Bedrock Edition':'Bedrock संस्करण','Scan with Google Pay or any UPI app':'Google Pay या किसी UPI ऐप से स्कैन करें','Save QR for payment on this phone':'इस फ़ोन पर भुगतान के लिए QR सेव करें','days':'दिन','MANUAL PAYMENT VERIFICATION':'मैन्युअल भुगतान सत्यापन'
+};
+type Lang='en'|'hi';
+function stored<T extends string>(key:string,allowed:readonly T[],fallback:T):T{try{const v=localStorage.getItem(key) as T;return allowed.includes(v)?v:fallback;}catch{return fallback;}}
+export function useLocale(){
+ const [region,setRegion]=useState<string>(()=>stored('dn-region',regions.map(x=>x[1]),'Asia/Kolkata'));
+ const [lang,setLang]=useState<Lang>(()=>stored('dn-language',['en','hi'],'en'));
+ const zone=region==='local'?Intl.DateTimeFormat().resolvedOptions().timeZone:region;
+ const locale=lang==='hi'?'hi-IN':regions.find(r=>r[1]===region)?.[2]||'en-IN';
+ useEffect(()=>{try{localStorage.setItem('dn-region',region);localStorage.setItem('dn-language',lang);}catch{} document.documentElement.lang=lang;},[region,lang]);
+ return {region,setRegion,lang,setLang,zone,locale,t:(s:string)=>lang==='hi'?(hi[s]||s):s, date:(s:string|number|Date)=>formatLocal(s,locale,zone)};
+}
+export type Locale=ReturnType<typeof useLocale>;
+export function formatLocal(s:string|number|Date,locale:string,zone:string){
+ const d=new Date(s);return Number.isFinite(d.valueOf())?new Intl.DateTimeFormat(locale,{timeZone:zone,year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(d):'—';
+}
+export function toLocalInput(value:string|Date,zone:string){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(value));
+ const g=(k:string)=>parts.find(x=>x.type===k)?.value;
+ return g('year')+'-'+g('month')+'-'+g('day')+'T'+g('hour')+':'+g('minute');
+}
+// Resolve wall time via matching candidate UTC offsets. Reject DST gaps/overlaps rather than guessing.
+export function fromLocalInput(value:string,zone:string){
+ if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))throw Error('Select a valid date and time.');
+ const guess=Date.parse(value+'Z');if(!Number.isFinite(guess))throw Error('Invalid time.');
+ const offsets=new Set<number>();
+ for(const shift of [-36,-24,-12,0,12,24,36]){
+  const instant=guess+shift*3600000;
+  offsets.add(Date.parse(toLocalInput(new Date(instant),zone)+'Z')-instant);
+ }
+ const matches=[...offsets].map(o=>guess-o).filter(x=>toLocalInput(new Date(x),zone)===value);
+ if(matches.length!==1)throw Error('This local time is ambiguous or does not exist due to daylight saving. Select another time or switch to UTC.');
+ return new Date(matches[0]).toISOString();
+}
+export function RegionPicker({locale:l}:{locale:Locale}){
+ const [open,setOpen]=useState(false),[now,setNow]=useState(Date.now());const ref=useRef<HTMLDivElement>(null);
+ useEffect(()=>{if(!open)return;setNow(Date.now());const interval=setInterval(()=>setNow(Date.now()),15000);function outside(e:MouseEvent){if(!ref.current?.contains(e.target as Node))setOpen(false);}function escape(e:KeyboardEvent){if(e.key==='Escape')setOpen(false);}document.addEventListener('mousedown',outside);document.addEventListener('keydown',escape);return()=>{clearInterval(interval);document.removeEventListener('mousedown',outside);document.removeEventListener('keydown',escape);};},[open]);
+ return <div className="locale-wrap" ref={ref}><button className="locale-trigger" type="button" aria-label={l.t('Region & language')} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><Globe2 size={18}/><span>{l.lang==='hi'?'HI':'EN'}</span><ChevronDown size={12}/></button>{open&&<div className="locale-popover"><h3>{l.t('Region & language')}</h3><label>{l.t('Region')}<select value={l.region} onChange={e=>l.setRegion(e.target.value)}>{regions.map(([label,value])=><option key={value} value={value}>{label}</option>)}</select></label><label>{l.t('Language')}</label><div className="locale-language">{([['en','English'],['hi','हिन्दी']] as const).map(([value,label])=><button key={value} type="button" aria-pressed={l.lang===value} onClick={()=>l.setLang(value)}>{label}{l.lang===value&&<Check size={14}/>}</button>)}</div><div className="locale-preview"><span>{l.t('Local time')}</span><b>{l.date(now)}</b><small>{l.zone} · Payments remain in INR</small></div></div>}</div>
+}
